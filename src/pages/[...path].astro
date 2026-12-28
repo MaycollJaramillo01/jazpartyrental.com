@@ -1,0 +1,16 @@
+---
+import { categories, type Lang } from '../data/catalog';
+import { langs, path, type View } from '../data/site';
+import Home from '../views/Home.astro';
+import Rentals from '../views/Rentals.astro';
+import Gallery from '../views/Gallery.astro';
+import Policies from '../views/Policies.astro';
+import Book from '../views/Book.astro';
+export function getStaticPaths() {
+  const views: [View, string?][] = [['home'], ['rentals'], ['gallery'], ['policies'], ['book'], ...categories.map((c) => ['category', c.id] as [View, string])];
+  return langs.flatMap((lang) => views.map(([view, cat]) => ({ params: { path: path(view, lang, cat).replace(/^\/|\/$/g, '') || undefined }, props: { lang, view, cat } })));
+}
+const { lang, view, cat } = Astro.props as { lang: Lang; view: View; cat?: string };
+const Page = { home: Home, rentals: Rentals, category: Rentals, gallery: Gallery, policies: Policies, book: Book }[view];
+---
+<Page {lang} {cat} />

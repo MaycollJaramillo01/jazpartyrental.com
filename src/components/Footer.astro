@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import { photo, type Lang } from '../data/catalog';
+import { business, path, ui } from '../data/site';
+const { lang } = Astro.props as { lang: Lang }; const t = ui[lang];
+---
+<footer class="field navy">
+  <div class="who">
+    <Image src={photo('6872083')} alt="" width={220} />
+    <p>{business.name}<br />{t.footer.by} {business.owners[lang]}</p>
+  </div>
+  <div>
+    <h2>{t.footer.h}</h2>
+    <a class="phone" href={`tel:${business.tel}`}>{business.phone}</a>
+    <p>Houston, TX {business.zip}<br />{t.footer.area}</p>
+  </div>
+  <ul>
+    <li><a href={path('rentals', lang)}>{t.nav.rentals}</a></li><li><a href={path('gallery', lang)}>{t.nav.gallery}</a></li><li><a href={path('policies', lang)}>{t.nav.policies}</a></li><li><a href={path('book', lang)}>{t.bookCta}</a></li>
+  </ul>
+  <ul><li><a href={business.facebook} rel="noopener">Facebook</a></li><li><a href={business.instagram} rel="noopener">Instagram</a></li></ul>
+  <p class="legal">© {new Date().getFullYear()} {business.name}. {t.footer.rights}.</p>
+</footer>
+<style>
+  footer { padding-block: clamp(2.5rem, 4vw, 4rem) 1.5rem; display: grid; grid-template-columns: 4fr 5fr 2fr auto; gap: 2.5rem var(--gutter); align-items: start; font-size: 1rem; }
+  .who { display: flex; align-items: center; gap: 1.25rem; } .who img { width: 6rem; flex: none; }
+  h2 { font: 700 1rem/1.5 var(--text); letter-spacing: 0; }
+  .phone { display: inline-block; font: 900 clamp(1.75rem, 2.4vw, 2.25rem)/1.2 var(--display); letter-spacing: -0.02em; color: var(--sun); text-decoration: none; margin-bottom: 0.625rem; white-space: nowrap; }
+  li a { display: inline-block; padding: 0.25rem 0; font-weight: 700; text-decoration: none; }
+  .legal { grid-column: 1 / -1; font-size: var(--step-small); }
+  @media (hover: hover) { a:hover { text-decoration: underline; text-decoration-thickness: 0.12em; } }
+  @media (max-width: 1000px) { footer { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 599px) { .who, .who + div { grid-column: 1 / -1; } footer { row-gap: 2rem; } }
+</style>

@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import { photo, unitName, type Category, type Lang } from '../data/catalog';
+import { path } from '../data/site';
+const { cat, lang } = Astro.props as { cat: Category; lang: Lang };
+const book = path('book', lang);
+---
+<ul class="units" data-cat={cat.id}>
+  {cat.units.map((u, i) => (
+    <li data-tone={u.tone} data-in style={`--i:${i % 4}`}>
+      <a href={`${book}?unit=${u.id}`} data-zoom data-name={unitName(u, lang)} data-kind={cat.one[lang]}>
+        <span class="frame" style={`aspect-ratio:${cat.ratio}`}><Image src={photo(u.photo)} alt={u.alt[lang]} widths={[320, 640, 960, 1600]} sizes={cat.id === 'combo' ? '(max-width: 760px) 50vw, 48vw' : '(max-width: 760px) 50vw, 25vw'} style={u.pos && `object-position:${u.pos}`} /></span>
+        <span class="name">{unitName(u, lang)}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .units { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.25rem, 2vw, 2rem) var(--gutter); grid-auto-flow: dense; }
+  .units[data-cat='combo'] { grid-template-columns: repeat(2, 1fr); } .units[data-cat='extras'] { grid-template-columns: repeat(3, 1fr); }
+  a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .frame { display: block; overflow: clip; border-radius: var(--r); background: var(--tile); flex: 1; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease-smooth-out); }
+  .name { font: 900 var(--step-lead)/1.2 var(--display); letter-spacing: -0.02em; padding-top: 0.625rem; }
+  a:active .frame img { transform: scale(0.98); }
+  @media (hover: hover) { a:hover img { transform: scale(1.05); } a:hover .name { text-decoration: underline; text-decoration-thickness: 0.12em; } }
+  /* Tamaños que cierran la retícula sin huecos para el número de unidades de cada categoría. */
+  @media (min-width: 761px) {
+    .units[data-cat='bounce'] li:nth-child(5n + 1 of :not([hidden])), .units[data-cat='dry'] li:first-child { grid-column: span 2; grid-row: span 2; }
+  }
+  @media (max-width: 760px) {
+    .units, .units[data-cat='combo'], .units[data-cat='extras'] { grid-template-columns: 1fr 1fr; }
+    .units[data-cat='bounce'] li:nth-child(1 of :not([hidden])), .units[data-cat='dry'] li:first-child, .units[data-cat='combo'] li:is(:nth-child(1), :nth-child(6)), .units[data-cat='extras'] li:first-child { grid-column: span 2; }
+    .name { font-size: 1.0625rem; }
+  }
+</style>

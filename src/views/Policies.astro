@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { gallery, photo } from '../data/catalog';
+import { policies } from '../data/policies';
+import { path, ui } from '../data/site';
+import type { Lang } from '../data/catalog';
+const { lang } = Astro.props as { lang: Lang }; const t = ui[lang]; const p = t.policies; const d = policies[lang]; const pic = gallery.find((g) => g.photo === '7312897')!;
+---
+<Base {lang} view="policies" title={p.title} desc={p.desc} tone="sky" crumbs={[[t.nav.policies, path('policies', lang)]]}>
+  <section class="field sky head"><h1 class="title">{p.h1}</h1><p class="lead">{p.lead}</p></section>
+  <section class="field split"><h2 data-in>{p.chargesH}</h2><table data-in><thead class="sr"><tr><th>{p.item}</th><th>{p.charge}</th></tr></thead><tbody>{d.charges.map(([a, b]) => <tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody></table></section>
+  <section class="field navy split"><div class="side"><h2 data-in>{p.rulesH}</h2><Image class="photo" src={photo(pic.photo)} alt={pic.alt[lang]} widths={[480, 900]} sizes="(max-width: 860px) 100vw, 38vw" data-in /></div>
+    <div class="stack"><ul class="rules">{d.rules.map((r, i) => <li data-in style={`--i:${i % 3}`}>{r}</li>)}</ul>
+      <div class="max" data-in><h3>{p.maxH}</h3><table><thead class="sr"><tr><th>{p.group}</th><th>{p.max}</th></tr></thead><tbody>{d.max.map(([a, b]) => <tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody></table></div></div></section>
+  <section class="field split"><h2 data-in>{p.termsH}</h2><div class="terms">{p.note && <p><strong>{p.note}</strong></p>}{d.terms.map((x) => <p>{x}</p>)}<p><a class="btn" href={path('book', lang)}>{t.bookCta}</a></p></div></section>
+</Base>
+<style>
+  .head { padding-top: clamp(1.5rem, 4vw, 4rem); padding-bottom: clamp(3rem, 5vw, 5rem); display: grid; gap: 1.75rem; }
+  .split { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem var(--gutter); align-items: start; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0 0.5rem; font-size: var(--step-lead); line-height: 1.25; } th { font-weight: 400; text-align: left; } td { font: 900 1em/1.2 var(--display); text-align: right; white-space: nowrap; }
+  tbody :is(th, td) { background: var(--tile); color: var(--ink); padding: 1rem 1.5rem; } tbody th { border-radius: 1rem 0 0 1rem; } tbody td { border-radius: 0 1rem 1rem 0; }
+  .side { display: grid; gap: 2rem; position: sticky; top: 2rem; } .side .photo { aspect-ratio: 1 / 1; max-height: 70svh; }
+  .stack { display: grid; gap: 3rem; } .rules { display: grid; gap: 1.25rem; max-width: 62ch; } .rules li { padding-left: 1.75rem; position: relative; } .rules li::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--sun); }
+  .max { display: grid; gap: 0.75rem; } .terms { display: grid; gap: 1.25rem; max-width: 66ch; }
+  @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } .side { position: static; } table { font-size: 1.0625rem; } tbody :is(th, td) { padding: 0.875rem 1rem; } }
+</style>

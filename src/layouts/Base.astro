@@ -1,0 +1,57 @@
+---
+import '@fontsource/red-hat-display/latin-900.css';
+import '@fontsource/red-hat-text/latin-400.css';
+import '@fontsource/red-hat-text/latin-700.css';
+import '../styles/global.css';
+import displayFont from '@fontsource/red-hat-display/files/red-hat-display-latin-900-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { business, cities, langs, path, ui, type View } from '../data/site';
+import { categories, type Lang } from '../data/catalog';
+interface Props { lang: Lang; view: View; cat?: string; title: string; desc: string; tone?: string; noindex?: boolean; crumbs?: [string, string][] }
+const { lang, view, cat, title, desc, tone = 'sun', noindex, crumbs } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const url = abs(path(view, lang, cat));
+const id = abs('/#business');
+// Negocio con zona de servicio: sin dirección de calle ni horario porque el negocio no los publica.
+const graph: object[] = [
+  {
+    '@type': 'LocalBusiness', '@id': id, name: business.name, url: abs('/'), telephone: business.tel, image: abs('/og.jpg'), logo: abs('/logo.png'),
+    description: ui[lang].home.desc, currenciesAccepted: 'USD', paymentAccepted: 'Cash, Check', knowsLanguage: ['en', 'es'],
+    address: { '@type': 'PostalAddress', addressLocality: 'Houston', addressRegion: 'TX', postalCode: business.zip, addressCountry: 'US' },
+    areaServed: cities.map((name) => ({ '@type': 'City', name: `${name}, TX` })), sameAs: [business.facebook, business.instagram],
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: ui[lang].home.listH, itemListElement: categories.map((c) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: c.h1[lang], url: abs(path('category', lang, c.id)) } })) },
+  },
+  { '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name: business.name, inLanguage: ['en-US', 'es-US'], publisher: { '@id': id } },
+];
+if (cat) { const c = categories.find((c) => c.id === cat)!; graph.push({ '@type': 'Service', name: c.h1[lang], serviceType: c.h1.en, description: c.lead[lang], url, provider: { '@id': id }, areaServed: cities.map((name) => ({ '@type': 'City', name: `${name}, TX` })) }); }
+if (crumbs) graph.push({ '@type': 'BreadcrumbList', itemListElement: [[business.name, path('home', lang)], ...crumbs].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(p) })) });
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {!noindex && langs.map((l) => <link rel="alternate" hreflang={l} href={abs(path(view, l, cat))} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={abs(path(view, 'en', cat))} />}
+    <meta property="og:type" content="website" /><meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} /><meta property="og:description" content={desc} /><meta property="og:url" content={url} />
+    <meta property="og:image" content={abs('/og.jpg')} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_US'} /><meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffd21f" />
+    <link rel="icon" href="/favicon.png" type="image/png" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin />
+    <script is:inline>(function (r) { r.classList.add('js'); setTimeout(function () { if (!('ready' in r.dataset)) r.classList.remove('js'); }, 4000); })(document.documentElement);</script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    <Header {lang} {view} {cat} {tone} />
+    <main id="main"><slot /></main>
+    <Footer {lang} />
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>

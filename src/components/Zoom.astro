@@ -1,0 +1,25 @@
+---
+import type { Lang } from '../data/catalog';
+import { ui } from '../data/site';
+const { lang, book } = Astro.props as { lang: Lang; book?: boolean }; const t = ui[lang];
+---
+<dialog class="t-modal" data-zoom-dialog aria-label={t.rentals.zoom}>
+  <img alt="" data-zoom-img sizes="92vw" />
+  <div class="bar">
+    <p><strong data-zoom-name></strong><span data-zoom-kind></span></p>
+    <div class="acts">
+      <button class="btn white" type="button" data-zoom-step="-1">{t.rentals.prev}</button><button class="btn white" type="button" data-zoom-step="1">{t.rentals.next}</button>
+      {book && <a class="btn" data-zoom-book href="#">{t.rentals.bookThis}</a>}
+      <button class="btn ink" type="button" data-zoom-close>{t.close}</button>
+    </div>
+  </div>
+</dialog>
+<style>
+  dialog { border: 0; padding: 0; margin: auto; width: min(94vw, 80rem); max-width: none; max-height: 94dvh; background: var(--sky); color: var(--ink); border-radius: var(--r); overflow: hidden; }
+  dialog::backdrop { background: rgb(11 31 75 / 0.88); }
+  img { width: 100%; height: min(70dvh, 52rem); object-fit: contain; background: var(--ink); }
+  .bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 1.25rem 1.25rem; }
+  .bar p { display: grid; } strong { font: 900 var(--step-lead)/1.1 var(--display); letter-spacing: -0.02em; }
+  .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; } .acts .btn { min-height: 3rem; padding-inline: 1.25rem; font-size: 1rem; }
+  @media (max-width: 760px) { img { height: 56dvh; } .acts { width: 100%; } .acts .btn { flex: 1 1 40%; } }
+</style>

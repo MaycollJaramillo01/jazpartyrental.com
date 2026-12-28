@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BookingForm from '../components/BookingForm.astro';
+import { gallery, photo, type Lang } from '../data/catalog';
+import { path, ui } from '../data/site';
+const { lang } = Astro.props as { lang: Lang }; const t = ui[lang];
+---
+<Base {lang} view="book" title={t.book.title} desc={t.book.desc} tone="red" crumbs={[[t.book.h1, path('book', lang)]]}>
+  <section class="field red wrap">
+    <div class="intro"><h1 class="title" data-in>{t.book.h1}</h1><p class="lead" data-in>{t.book.lead} {t.book.deposit}</p></div>
+    <BookingForm {lang} />
+    <Image class="photo" src={photo('7312930')} alt={gallery.find((g) => g.photo === '7312930')!.alt[lang]} widths={[480, 900, 1400]} sizes="(max-width: 860px) 100vw, 34vw" loading="eager" data-in />
+  </section>
+</Base>
+<style>
+  .wrap { padding-top: clamp(1rem, 3vw, 3rem); display: grid; grid-template-columns: 8fr 4fr; gap: 2.5rem var(--gutter); } .intro .lead { max-width: 48ch; } .intro { grid-column: 1 / -1; display: grid; gap: 1.5rem; } .photo { height: 100%; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } .photo { aspect-ratio: 4 / 3; } }
+</style>

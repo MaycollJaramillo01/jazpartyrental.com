@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BookingForm from '../components/BookingForm.astro';
+import combo from '../assets/cutouts/combo.png';
+import castle from '../assets/cutouts/castle.png';
+import { categories, inflatables, panelBox, panels, photo, type Lang } from '../data/catalog';
+import { cities, path, ui } from '../data/site';
+const { lang } = Astro.props as { lang: Lang }; const t = ui[lang]; const h = t.home;
+const first = 'birthday';
+const extras = categories.find((c) => c.id === 'extras')!.units;
+const strip = ['7171996', '20220521_142107', '7170282', '7313557', '7172158', '7313094', '7170358', '7172303'].map((id) => ({ id, src: photo(id) }));
+---
+<Base {lang} view="home" title={h.title} desc={h.desc} tone="sun">
+  <section class="hero field sun">
+    <h1>{h.h1.map((l, i) => <><span style={`--i:${i}`}>{l}</span>{' '}</>)}</h1>
+    <div class="say">
+      <p class="lead">{h.lead}</p>
+      <p class="go"><a class="btn" href="#book">{t.bookCta}</a><a class="link" href={path('rentals', lang)}>{h.all}</a></p>
+    </div>
+    <Image class="combo inflate" src={combo} alt={h.heroAlt} widths={[640, 1000, 1600, 2400]} sizes="(max-width: 860px) 112vw, 64vw" loading="eager" fetchpriority="high" />
+  </section>
+
+  <section class="field bring"><div>
+    <h2 data-in>{h.listH}</h2>
+    <ul>
+      {categories.map((c, i) => (
+        <li data-in style={`--i:${i}`}><a href={path('category', lang, c.id)}><span class="big">{c.name[lang]}</span><span class="n">{c.units.length} {c.note[lang]}</span>
+          <Image src={photo(c.cover)} alt="" widths={[480, 900, 1400]} sizes="(max-width: 860px) 100vw, 46vw" /></a></li>
+      ))}
+    </ul>
+  </div></section>
+
+  <form class="field sky pick" action={path('book', lang)} data-picker>
+    <div class="say">
+      <h2 data-in>{h.panelH}</h2>
+      <p class="lead" data-in>{h.panelLead}</p>
+    </div>
+    <div class="castle" data-inflate><div>
+      <Image src={castle} alt={h.castleAlt} widths={[480, 902]} sizes="(max-width: 860px) 94vw, 46vw" />
+      {panels.map((p) => <Image class:list={{ on: p.id === first }} data-panel={p.id} src={p.on} alt="" widths={[300, p.on.width]} sizes="(max-width: 860px) 53vw, 26vw" style={`left:${panelBox.left}%;top:${panelBox.top}%;width:${panelBox.width}%`} />)}
+    </div></div>
+    <fieldset>
+      <legend class="sr">{h.panelLegend}</legend>
+      {panels.map((p, i) => <div class="slip" style={`--i:${i}`} data-in><input class="sr" type="radio" name="panel" id={`p-${p.id}`} value={p.id} checked={p.id === first} /><label for={`p-${p.id}`}><Image src={p.flat} alt="" widths={[240, 480]} sizes="(max-width: 860px) 30vw, 15vw" /><span data-label>{p.name[lang]}</span></label></div>)}
+    </fieldset>
+    <div class="go" data-in><button class="btn">{h.panelCta}</button><p><strong class="t-text-swap" data-panel-name aria-live="polite">{panels.find((p) => p.id === first)!.name[lang]}</strong><br />{h.panelAsk}</p></div>
+  </form>
+
+  <section class="field navy limit">
+    <h2 data-in>{h.limitH}</h2><p class="lead" data-in>{h.limitLead}</p>
+    <ul class="fan">{h.limits.map(([n, who], i) => <li style={`--i:${i}`}><strong>{n}</strong><h3>{who}</h3></li>)}</ul>
+    <div class="all"><h3 data-in>{h.limitRulesH}</h3><ul>{h.limitRules.map((r, i) => <li data-in style={`--i:${i}`}>{r}</li>)}</ul></div>
+  </section>
+
+  <section class="field extra">
+    <h2 data-in>{h.extraH}</h2>
+    {extras.map((u, i) => <article class={`x${i}`}><div class="pic" data-in><Image class="photo" src={photo(u.photo)} alt={u.alt[lang]} widths={[480, 900, 1400]} sizes={i ? '(max-width: 860px) 50vw, 30vw' : '(max-width: 860px) 100vw, 58vw'} style={u.pos && `object-position:${u.pos}`} /></div><h3 data-in>{h.extras[i][0]}</h3><p data-in>{h.extras[i][1]}</p></article>)}
+    <p class="note" data-in>{h.extraLead} <a class="link" href={path('category', lang, 'extras')}>{t.rentals.see} {categories.find((c) => c.id === 'extras')!.name[lang].toLowerCase()}</a></p>
+  </section>
+
+  <section class="field sun area">
+    <div><h2 data-in>{h.areaH}</h2><ul>{cities.map((c, i) => <li data-in style={`--i:${i % 5}`}>{c}</li>)}</ul><p data-in>{h.areaLead}</p></div>
+    <div class="pic" data-in><Image class="photo" src={photo('20220517_100231')} alt={h.areaAlt} widths={[640, 1000, 1600, 2200]} sizes="(max-width: 860px) 100vw, 56vw" /></div>
+  </section>
+
+  <section class="field ask">
+    <div><h2 data-in>{h.faqH}</h2><p data-in><a class="btn ink" href={path('policies', lang)}>{h.faqMore}</a></p></div>
+    <div class="qs">{t.faq.map(([q, a], i) => <details name="faq" open={i === 0} data-in style={`--i:${i % 4}`}><summary><h3>{q}</h3></summary><p>{a}</p></details>)}</div>
+  </section>
+
+  <section class="field red book" id="book">
+    <div class="strip" aria-hidden="true"><div>{strip.map((s) => <Image src={s.src} alt="" widths={[360, 640]} sizes="(max-width: 860px) 60vw, 24vw" />)}</div></div>
+    <div class="ask2"><h2 data-in>{t.book.h1}</h2><p class="lead" data-in>{t.book.lead}</p><p data-in>{t.book.deposit}</p></div>
+    <BookingForm {lang} />
+  </section>
+</Base>
+<style>
+  .hero { min-height: min(100svh - 6.5rem, 46rem); padding-top: 0.5rem; padding-bottom: 0; display: grid; grid-template-columns: 41% 1fr; grid-template-rows: 1fr auto auto 1.3fr; column-gap: var(--gutter); overflow: clip; }
+  h1 { grid-row: 2; font-size: var(--step-hero); letter-spacing: -0.035em; line-height: 0.98; text-wrap: nowrap; }
+  h1 span { display: block; }
+  .hero .say { grid-row: 3; display: grid; gap: 1.75rem; align-content: start; padding-top: 1.5rem; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; } .go .link { padding: 0.75rem 0; }
+  /* El combo cabe entero en la primera pantalla: su ancho sale del alto disponible. */
+  .combo { grid-area: 1 / 2 / -1; align-self: end; justify-self: end; width: clamp(28rem, (100svh - 8.5rem) * 1.525, 100% + var(--margin)); max-width: none; margin: 0 calc(var(--margin) * -1) 1.25rem 0; }
+
+  .bring > div { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: min(42vw, 38rem); padding-right: 50%; }
+  .bring a { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 1rem; text-decoration: none; padding: 0.75rem 0; }
+  .big { font: 900 clamp(1.625rem, 2.7vw, 2.75rem)/1.05 var(--display); letter-spacing: -0.035em; transition: transform 400ms var(--ease-smooth-out); }
+  .n { font-weight: 700; }
+  .bring img { border-radius: var(--r); object-fit: cover; }
+
+  .pick { display: grid; grid-template-columns: 6fr 6fr; column-gap: var(--gutter); overflow: clip; }
+  .pick { grid-template-rows: auto auto 1fr; row-gap: clamp(1.75rem, 3vw, 3rem); } .pick .say { display: grid; gap: 1.5rem; } .pick .go { flex-wrap: nowrap; } .pick strong { font: 900 var(--step-lead)/1.1 var(--display); letter-spacing: -0.02em; }
+  .castle { grid-column: 2; grid-row: 1 / 4; justify-self: end; align-self: center; width: min(100%, 36rem); } .castle > div { position: relative; }
+  .castle img { width: 100%; } .castle img + img { position: absolute; opacity: 0; transition: opacity 250ms ease; } .castle img + img.on { opacity: 1; }
+  fieldset { border: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.875rem; }
+  .slip label { display: grid; gap: 0.5rem; background: var(--paper); border-radius: 1rem; padding: 0.5rem 0.5rem 0.75rem; font-size: var(--step-small); font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; height: 100%; align-content: start; transform: rotate(var(--tilt, -1.6deg)); transition: transform 300ms var(--ease-smooth-out), background-color 200ms ease, color 200ms ease; }
+  .slip:nth-child(even) { --tilt: 1.4deg; } .slip img { width: 100%; border-radius: 0.6rem; }
+  .slip input:checked + label { background: var(--ink); color: var(--paper); transform: rotate(0) scale(1.05); }
+  .slip input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .slip label:active { transform: scale(0.97); }
+
+  .limit { display: grid; grid-template-columns: 7fr 5fr; gap: 2rem var(--gutter); overflow: clip; }
+  .limit .lead { align-self: end; }
+  .fan { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); margin: clamp(2rem, 5vw, 5rem) 3.5% clamp(3rem, 5vw, 5rem); }
+  .fan li { --turn: calc((var(--i) - 1.5) * 5deg); aspect-ratio: 5 / 4; border-radius: var(--r); background: var(--sun); color: var(--ink); padding: clamp(1rem, 1.8vw, 2rem); display: flex; flex-direction: column; justify-content: space-between; margin: 0 -1.2%; transform: translateY(calc((var(--i) - 1.5) * (var(--i) - 1.5) * 1.1vw)) rotate(var(--turn)); }
+  .fan li:nth-child(2) { background: var(--sky); } .fan li:nth-child(3) { background: var(--red); color: var(--paper); } .fan li:nth-child(4) { background: var(--paper); }
+  .fan strong { font: 900 clamp(4rem, 8vw, 8rem)/0.85 var(--display); letter-spacing: -0.04em; }
+  .fan h3 { font-size: var(--step-mid); }
+  .all { grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 9fr; gap: 1rem var(--gutter); } .all ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem var(--gutter); font-weight: 700; font-size: var(--step-lead); line-height: 1.25; } .all li { text-wrap: balance; }
+
+  .extra { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2rem, 4vw, 4rem) var(--gutter); }
+  .extra h2 { grid-column: 1 / -1; } .extra h3 { margin: 1.25rem 0 0.375rem; }
+  .extra article { display: flex; flex-direction: column; } .extra .pic { flex: 1; } .extra .photo { height: 100%; }
+  .x0 { grid-column: 1 / 8; } .x0 .photo { aspect-ratio: 5 / 4; } .x1 { grid-column: 8 / 13; } .x1 .pic { position: relative; } .x1 .photo { position: absolute; inset: 0; } .x2 { grid-column: 1 / 9; } .x2 .photo { aspect-ratio: 1153 / 469; }
+  .extra .note { grid-column: 9 / 13; align-self: center; font-size: var(--step-lead); line-height: 1.35; }
+
+  .area { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem var(--gutter); align-items: stretch; }
+  .area > div:first-child { display: grid; gap: 2rem; align-content: space-between; } .area ul { columns: 2; font: 900 var(--step-mid)/1.35 var(--display); letter-spacing: -0.02em; }
+  .area li { break-inside: avoid; } .area .photo { height: 100%; min-height: min(38vw, 34rem); }
+
+  .ask { display: grid; grid-template-columns: 5fr 7fr; gap: 2rem var(--gutter); align-items: start; } .ask > div:first-child { display: grid; gap: 2rem; }
+  .qs { display: grid; gap: 0.625rem; }
+  details { background: var(--tile); border-radius: var(--r); } summary { list-style: none; cursor: pointer; padding: 1.25rem 1.5rem; display: flex; gap: 1rem; justify-content: space-between; align-items: center; } summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: 1rem; height: 0.7rem; background: var(--red); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform var(--acc-expand) var(--acc-ease); }
+  details[open] summary::after { transform: scaleY(-1); } details p { padding: 0 3.5rem 1.5rem 1.5rem; max-width: 62ch; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size var(--acc-expand) var(--acc-ease), content-visibility var(--acc-expand) allow-discrete; } details[open]::details-content { block-size: auto; }
+
+  .book { display: grid; grid-template-columns: 4fr 8fr; gap: 2rem var(--gutter); padding-top: 0; overflow: clip; scroll-margin-top: 0; }
+  .ask2 { display: grid; gap: 1.5rem; align-content: start; }
+  .strip { grid-column: 1 / -1; margin: 0 calc(var(--margin) * -1) clamp(2rem, 5vw, 5rem); overflow: clip; } .strip div { display: flex; gap: 0; width: max-content; }
+  .strip img { width: clamp(13rem, 24vw, 26rem); aspect-ratio: 1 / 1; object-fit: cover; max-width: none; }
+
+  @media (hover: hover) and (pointer: fine) { .bring li:hover .big { transform: translateX(0.18em); color: var(--red); } .slip input:not(:checked) + label:hover { transform: rotate(0); } .photo { transition: transform 600ms var(--ease-smooth-out); } .pic { overflow: clip; border-radius: var(--r); } .pic:hover .photo { transform: scale(1.03); } }
+  @media (min-width: 861px) {
+    /* La foto de la línea señalada cubre a la primera, sin JavaScript. */
+    .bring li { transform: none !important; } .bring img { position: absolute; inset: 0 0 0 auto; width: 46%; height: 100%; opacity: 0; transition: opacity 250ms ease; }
+    .bring li:first-child img { opacity: 1; } .bring li:is(:hover, :focus-within) img { opacity: 1; z-index: 1; }
+  }
+  @media (max-width: 860px) {
+    .hero, .pick, .limit, .area, .ask, .book { grid-template-columns: minmax(0, 1fr); }
+    .hero { min-height: 0; grid-template-rows: none; } h1, .hero .say, .combo { grid-area: auto; } h1 { font-size: clamp(2.5rem, 9vw, 4.25rem); } .combo { justify-self: start; margin-top: 2rem; width: 132vw; margin-right: 0; margin-left: -0.5rem; }
+    .bring > div { padding: 0; min-height: 0; } .bring ul { display: grid; gap: 2.25rem; } .bring a { grid-template-columns: 1fr; padding: 0; } .bring img { grid-row: 1; width: 100%; aspect-ratio: 4 / 3; margin-bottom: 0.875rem; }
+    .pick { grid-template-rows: none; } .castle { grid-area: 2 / 1; justify-self: center; } fieldset { gap: 0.625rem; }
+    .fan { grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0 2rem; } .fan li { transform: none; margin: 0; aspect-ratio: auto; gap: 2rem; } .fan strong { font-size: clamp(4rem, 20vw, 8rem); }
+    .all, .all ul { grid-template-columns: 1fr; }
+    .area .photo { min-height: 0; aspect-ratio: 4 / 3; } details p { padding-right: 1.5rem; }
+  }
+  @media (min-width: 600px) and (max-width: 860px) { .bring ul { grid-template-columns: 1fr 1fr; gap: 2rem var(--gutter); } .bring li:first-child { grid-column: 1 / -1; } }
+  @media (max-width: 599px) { .extra article, .extra .note { grid-column: 1 / -1; } .x1 .photo { position: static; aspect-ratio: 1 / 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 span { animation: up 800ms var(--ease-expo) both; animation-delay: calc(var(--i) * 90ms); } @keyframes up { from { transform: translateY(0.35em); } }
+    @supports (animation-timeline: view()) {
+      .strip div { animation: slide linear both; animation-timeline: view(); } @keyframes slide { from { transform: translateX(-4%); } to { transform: translateX(-28%); } }
+      .area .pic, .area .photo { overflow: clip; } .area .photo { animation: drift linear both; animation-timeline: view(); } @keyframes drift { from { scale: 1.14; } to { scale: 1; } }
+      @media (min-width: 861px) { .fan li { animation: deal linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; } @keyframes deal { from { transform: translate(calc((1.5 - var(--i)) * 100%), 45%) rotate(0deg); } } }
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import UnitGrid from '../components/UnitGrid.astro';
+import Zoom from '../components/Zoom.astro';
+import { categories, photo, type Lang } from '../data/catalog';
+import { path, ui } from '../data/site';
+const { lang, cat } = Astro.props as { lang: Lang; cat?: string }; const t = ui[lang]; const r = t.rentals;
+const one = categories.find((c) => c.id === cat);
+const shown = one ? [one] : categories; const rest = one ? categories.filter((c) => c !== one && c.id !== (one.id === 'extras' ? 'dry' : 'extras')) : [];
+const crumbs: [string, string][] = [[t.nav.rentals, path('rentals', lang)], ...(one ? [[one.name[lang], path('category', lang, cat)] as [string, string]] : [])];
+---
+<Base {lang} view={one ? 'category' : 'rentals'} {cat} title={one ? `${one.title[lang]} | Jaz Party Rental` : r.title} desc={one ? one.meta[lang] : r.desc} tone="sky" {crumbs}>
+  <section class="field sky head">
+    <h1 class="title">{one ? one.h1[lang] : r.h1}</h1>
+    <p class="lead">{one ? one.lead[lang] : r.lead}</p>
+    <nav aria-label={r.filter}><ul class="kinds"><li><a href={path('rentals', lang)} aria-current={one ? undefined : 'page'}>{r.all}</a></li>{categories.map((c) => <li><a href={path('category', lang, c.id)} aria-current={c === one ? 'page' : undefined}>{c.name[lang]}</a></li>)}</ul></nav>
+  </section>
+  <div class="field list">
+    {shown.map((c) => (
+      <section>
+        <div class="top"><h2 data-in class:list={{ sr: one }}>{c.name[lang]}</h2>
+          {one?.id === 'bounce' && <fieldset data-tones><legend class="sr">{r.filter}</legend><span class="pill" aria-hidden="true"></span>{(['all', 'bright', 'pink'] as const).map((v, i) => <><input class="sr" type="radio" name="tone" id={`t-${v}`} value={v} checked={!i} autocomplete="off" /><label for={`t-${v}`}>{r[v]}</label></>)}</fieldset>}
+          {one ? <p role="status"><span data-shown>{c.units.length}</span> {r.shown}</p> : <p>{c.units.length} {c.note[lang]}</p>}
+        </div>
+        <UnitGrid cat={c} {lang} />
+      </section>
+    ))}
+  </div>
+  {one && <section class="field sun more"><h2 data-in>{r.more}</h2><ul>{rest.map((c, i) => <li data-in style={`--i:${i}`}><a href={path('category', lang, c.id)}><Image class="photo" src={photo(c.cover)} alt="" widths={[400, 800]} sizes="(max-width: 760px) 100vw, 32vw" /><span>{c.name[lang]}</span></a></li>)}</ul></section>}
+  <section class="field red close"><h2 data-in>{t.book.h1}</h2><p class="lead" data-in>{t.book.lead}</p><p data-in><a class="btn sunny" href={path('book', lang)}>{t.bookCta}</a></p></section>
+  <Zoom {lang} book />
+</Base>
+<style>
+  .head { padding-top: clamp(1.5rem, 4vw, 4rem); padding-bottom: clamp(2.5rem, 4vw, 4rem); display: grid; gap: 1.75rem; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .kinds a { display: block; padding: 0.75rem 1.25rem; border-radius: 99px; background: var(--paper); font-weight: 700; text-decoration: none; transition: background-color 180ms ease, color 180ms ease; } .kinds a[aria-current], .kinds a:hover { background: var(--ink); color: var(--paper); }
+  .list { display: grid; gap: var(--gap); padding-top: clamp(2.5rem, 5vw, 5rem); }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: clamp(1.25rem, 2.5vw, 2.5rem); } .top > p { font-weight: 700; margin-left: auto; }
+  fieldset { border: 0; position: relative; display: flex; background: var(--tile); border-radius: 99px; padding: 0.25rem; min-width: 0; }
+  fieldset label { position: relative; padding: 0.7rem 1.25rem; border-radius: 99px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: color var(--tabs-dur) var(--tabs-ease); }
+  /* El fondo propio llega cuando la píldora ya está en su sitio; sin JavaScript hace de píldora. */
+  fieldset input:checked + label { color: var(--paper); background: var(--ink); transition: color var(--tabs-dur) var(--tabs-ease), background-color 1ms var(--tabs-dur); } fieldset input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .pill { position: absolute; left: 0; top: 0.25rem; bottom: 0.25rem; background: var(--ink); border-radius: 99px; transition: transform var(--tabs-dur) var(--tabs-ease), width var(--tabs-dur) var(--tabs-ease); will-change: transform, width; }
+  .more { display: grid; gap: clamp(1.5rem, 3vw, 3rem); } .more ul { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--gutter); } .more a { text-decoration: none; font: 900 var(--step-lead)/1.2 var(--display); letter-spacing: -0.02em; } .more img { height: clamp(14rem, 30vw, 30rem); margin-bottom: 0.75rem; transition: transform 400ms var(--ease-smooth-out); }
+  .more a:hover span { text-decoration: underline; text-decoration-thickness: 0.12em; }
+  .close { display: grid; grid-template-columns: 7fr 5fr; gap: 1.5rem var(--gutter); } .close h2 { grid-row: span 2; }
+  @media (max-width: 760px) { .more ul, .close { grid-template-columns: 1fr; } fieldset { width: 100%; } fieldset label { flex: 1; text-align: center; padding-inline: 0.5rem; font-size: 0.9375rem; line-height: 1.2; white-space: normal; display: grid; place-content: center; } }
+</style>
