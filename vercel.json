@@ -1,1 +1,1 @@
-{ "trailingSlash": true }
+{ "framework": "astro", "trailingSlash": true }

@@ -4,3 +4,6 @@ dist/
 .env
 .taste-skill/
 .before.log
+
+.vercel
+.env*
